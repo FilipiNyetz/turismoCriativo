@@ -16,8 +16,8 @@ class TouristSpotRepository {
       id: 'spot_002',
       name: 'Memorial JK',
       region: 'Brasília',
-      latitude: -15.78410304192765,
-      longitude: -47.913343675993396,
+      latitude: -15.867846804673706,
+      longitude: -48.02505064798121,
       validationRadiusInMeters: 100,
     ),
     TouristSpot(
@@ -33,7 +33,7 @@ class TouristSpotRepository {
       name: 'Fundação Athos Bulcão',
       region: 'Asa sul',
       latitude: -15.81692647169261,
-      longitude:  -47.912222818321275,
+      longitude: -47.912222818321275,
       validationRadiusInMeters: 50,
     ),
     TouristSpot(
@@ -52,7 +52,6 @@ class TouristSpotRepository {
       longitude: -47.861324020171296,
       validationRadiusInMeters: 300,
     ),
-
   ];
 
   List<TouristSpot> getAll() => _spots;

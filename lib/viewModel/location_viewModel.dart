@@ -43,6 +43,13 @@ class LocationViewModel extends ChangeNotifier {
       return Future.error("Permissão negada permanentemente");
     }
 
-    return await Geolocator.getCurrentPosition();
+    return await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+      ),
+    ).timeout(
+      const Duration(seconds: 15),
+      onTimeout: () => Future.error('Tempo esgotado ao obter localização. Tente novamente.'),
+    );
   }
 }

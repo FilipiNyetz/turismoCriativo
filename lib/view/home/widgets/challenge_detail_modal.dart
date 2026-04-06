@@ -25,7 +25,7 @@ class ChallengeDetailModal extends StatefulWidget {
 }
 
 class _ChallengeDetailModalState extends State<ChallengeDetailModal> {
-  late final ValidationViewModel _validationVM;
+  late ValidationViewModel _validationVM;
 
   @override
   void didChangeDependencies() {
@@ -47,7 +47,9 @@ class _ChallengeDetailModalState extends State<ChallengeDetailModal> {
     final cameraVM = context.watch<CameraViewModel>();
     final locationVM = context.watch<LocationViewModel>();
     final achievementVM = context.watch<AchievementViewmodel>();
-    final isLoading = cameraVM.isLoading || locationVM.isLoading;
+    final isLoading = cameraVM.isLoading ||
+        locationVM.isLoading ||
+        validationVM.status == ValidationStatus.loading;
     final gradientStart = AppColors.cardGradientStart(widget.colorIndex);
     final gradientEnd = AppColors.cardGradientEnd(widget.colorIndex);
 
@@ -393,6 +395,40 @@ class _ChallengeDetailModalState extends State<ChallengeDetailModal> {
           ),
         );
 
+      case ValidationStatus.locationError:
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3E0),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.orange.withAlpha(80)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withAlpha(30),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.location_searching_rounded,
+                  color: Colors.orange,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Não foi possível obter sua localização.\nVerifique se o GPS está ativado e tente novamente.',
+                  style: TextStyle(color: Colors.orange, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        );
+
+      case ValidationStatus.loading:
       case ValidationStatus.idle:
         return const SizedBox.shrink();
     }

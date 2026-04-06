@@ -12,6 +12,7 @@ class ValidationViewModel extends ChangeNotifier {
   final TouristSpotRepository _spotRepository = TouristSpotRepository();
 
   ValidationStatus status = ValidationStatus.idle;
+  String locationErrorMessage = '';
 
   Future<void> validate(
     Challenge challenge,
@@ -22,18 +23,38 @@ class ValidationViewModel extends ChangeNotifier {
     final spot = _spotRepository.getById(challenge.touristSpotId);
     if (spot == null) return;
 
-    await cameraVM.takePhoto();
+    status = ValidationStatus.loading;
+    locationErrorMessage = '';
+    notifyListeners();
 
-    if (cameraVM.imageFile == null) return;
+    try {
+      await cameraVM.takePhoto();
 
-    final location = await locationVM.getLocation();
+      if (cameraVM.imageFile == null) {
+        status = ValidationStatus.idle;
+        notifyListeners();
+        return;
+      }
 
-    final isNearby = _isWithinRadius(location, spot);
+      await locationVM.getLocation();
 
-    if (isNearby) {
-      achievementVM.unlock(challenge.id, cameraVM.imageFile!.path);
-      status = ValidationStatus.success;
-    } else {
+      if (locationVM.erro.isNotEmpty) {
+        locationErrorMessage = locationVM.erro;
+        status = ValidationStatus.locationError;
+        notifyListeners();
+        return;
+      }
+
+      final location = UserLocation(latitude: locationVM.lat, longitude: locationVM.long);
+      final isNearby = _isWithinRadius(location, spot);
+
+      if (isNearby) {
+        achievementVM.unlock(challenge.id, cameraVM.imageFile!.path);
+        status = ValidationStatus.success;
+      } else {
+        status = ValidationStatus.failed;
+      }
+    } catch (_) {
       status = ValidationStatus.failed;
     }
 
@@ -42,6 +63,7 @@ class ValidationViewModel extends ChangeNotifier {
 
   void resetStatus() {
     status = ValidationStatus.idle;
+    locationErrorMessage = '';
     notifyListeners();
   }
 
@@ -56,4 +78,4 @@ class ValidationViewModel extends ChangeNotifier {
   }
 }
 
-enum ValidationStatus { idle, success, failed }
+enum ValidationStatus { idle, loading, success, failed, locationError }

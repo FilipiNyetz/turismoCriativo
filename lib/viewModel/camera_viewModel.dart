@@ -9,6 +9,7 @@ class CameraViewModel extends ChangeNotifier {
 
   Future<void> takePhoto() async {
     try {
+      imageFile = null;
       isLoading = true;
       notifyListeners();
 
